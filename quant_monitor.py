@@ -2,7 +2,7 @@ import os, math, json, requests
 import yfinance as yf
 from datetime import datetime, timezone, timedelta
 
-NTFY_TOPIC = "Karina_stock"
+NTFY_TOPIC = "sullyoon_stock"
 BUDGET_PER_STOCK = 6000
 STATE_FILE = "alert_state.json"
 
@@ -56,7 +56,7 @@ def main():
     if is_manual_test:
         send_ntfy(
             "GitHub 8 檔動態量化監控測試成功",
-            f"時間：{today_str} {time_str}\n已載入最新 8 檔配置（含雷虎 8033、華通 2313）。\n台股交易時段將自動偵測觸價並推播！",
+            f"頻道：{NTFY_TOPIC}\n時間：{today_str} {time_str}\n已載入最新 8 檔配置（含雷虎 8033、華通 2313）。\n台股交易時段將自動偵測觸價並推播！",
             priority="default"
         )
 
