@@ -18,14 +18,20 @@ WATCHLIST = [
     {"code": "2313.TW", "name": "華通",   "weight": "5%",  "status": "新納入低接", "buy": 178.00, "stop": 169.10, "tp1": 195.00},
 ]
 
-def send_ntfy(title, message, priority="high"):
-    url = "/".join(["https://ntfy.sh", NTFY_TOPIC])
-    headers = {
-        "Title": title.encode("utf-8"),
-        "Priority": priority,
-        "Tags": "chart_with_upwards_trend,bell"
-    }
-    requests.post(url, data=message.encode("utf-8"), headers=headers, timeout=15)
+def send_ntfy(title, message, priority=4):
+    resp = requests.post(
+        "https://ntfy.sh",
+        json={
+            "topic": NTFY_TOPIC,
+            "title": title,
+            "message": message,
+            "priority": priority,
+            "tags": ["chart_with_upwards_trend", "bell"]
+        },
+        timeout=15
+    )
+    print("ntfy 回傳狀態:", resp.status_code, resp.text)
+    resp.raise_for_status()
 
 def load_state():
     if os.path.exists(STATE_FILE):
@@ -57,7 +63,7 @@ def main():
         send_ntfy(
             "GitHub 8 檔動態量化監控測試成功",
             f"頻道：{NTFY_TOPIC}\n時間：{today_str} {time_str}\n已載入最新 8 檔配置（含雷虎 8033、華通 2313）。\n台股交易時段將自動偵測觸價並推播！",
-            priority="default"
+            priority=3
         )
 
     for item in WATCHLIST:
@@ -85,7 +91,7 @@ def main():
                         f"6,000元零股建議：買進 {shares} 股（約 {round(shares*p_now):,} 元）\n"
                         f"風控設定：5%停損 {item['stop']} 元 / 第一停利 {item['tp1']} 元"
                     )
-                    send_ntfy(f"【觸及買點】{name} {p_now:.2f}元", msg, priority="high")
+                    send_ntfy(f"【觸及買點】{name} {p_now:.2f}元", msg, priority=4)
 
             # 條件 2：跌破 5% 硬性停損線
             key_stop = f"{code}_STOP"
@@ -96,7 +102,7 @@ def main():
                     f"即時價格：{p_now:.2f} 元（已跌破 5% 停損線 {item['stop']} 元）\n"
                     f"執行紀律：建議嚴格執行停損出場，保護本金！"
                 )
-                send_ntfy(f"【觸發停損警報】{name} {p_now:.2f}元", msg, priority="urgent")
+                send_ntfy(f"【觸發停損警報】{name} {p_now:.2f}元", msg, priority=5)
 
             # 條件 3：突破第一停利目標 TP1
             key_tp = f"{code}_TP1"
@@ -107,7 +113,7 @@ def main():
                     f"即時價格：{p_now:.2f} 元（已達第一停利目標 {item['tp1']} 元）\n"
                     f"操作建議：可分批入袋為安，剩餘部位移動停損至成本價！"
                 )
-                send_ntfy(f"【達標停利】{name} {p_now:.2f}元", msg, priority="high")
+                send_ntfy(f"【達標停利】{name} {p_now:.2f}元", msg, priority=4)
 
         except Exception as e:
             print(f"{name} 抓價異常:", e)
