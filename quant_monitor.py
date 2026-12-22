@@ -19,7 +19,7 @@ WATCHLIST = [
 ]
 
 def send_ntfy(title, message, priority="high"):
-    url = "https://ntfy.sh" + NTFY_TOPIC
+    url = "/".join(["https://ntfy.sh", NTFY_TOPIC])
     headers = {
         "Title": title.encode("utf-8"),
         "Priority": priority,
